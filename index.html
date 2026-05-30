@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Sandy — Inscripción & Consulta</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:    #080808;
+  --dark:     #111;
+  --panel:    #161616;
+  --red:      #c0202a;
+  --red-deep: #7a0e15;
+  --red-glow: rgba(192,32,42,0.35);
+  --red-faint:rgba(192,32,42,0.08);
+  --white:    #f2f2f2;
+  --gray:     #666;
+  --border:   rgba(192,32,42,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background: var(--black);
+  font-family: 'Rajdhani', sans-serif;
+  color: var(--white);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(192,32,42,0.18) 0%, transparent 70%),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(192,32,42,0.04) 39px, rgba(192,32,42,0.04) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(192,32,42,0.03) 39px, rgba(192,32,42,0.03) 40px);
+}
+
+header {
+  text-align: center;
+  padding: 3rem 1rem 2.5rem;
+}
+.logo-line {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.logo-dash { flex: 1; max-width: 80px; height: 2px; background: linear-gradient(to right, transparent, var(--red)); }
+.logo-dash.r { background: linear-gradient(to left, transparent, var(--red)); }
+.logo-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 12vw, 7rem);
+  letter-spacing: 0.12em; line-height: 1; color: var(--white);
+  text-shadow: 0 0 40px rgba(192,32,42,0.5), 0 0 80px rgba(192,32,42,0.2);
+}
+.logo-text em { color: var(--red); font-style: normal; }
+.logo-sub { font-size: 0.65rem; letter-spacing: 0.45em; color: var(--red); text-transform: uppercase; }
+
+.wrap {
+  max-width: 1060px; margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+  display: grid; grid-template-columns: 420px 1fr;
+  gap: 2rem; align-items: start;
+}
+@media(max-width:780px){ .wrap{ grid-template-columns:1fr; } }
+
+.form-panel {
+  background: var(--panel); border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.form-panel::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(to right, var(--red-deep), var(--red), var(--red-deep));
+}
+.fp-head { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--border); }
+.fp-title { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:0.12em; color:var(--white); }
+.fp-sub { font-size:0.65rem; letter-spacing:0.2em; color:var(--gray); text-transform:uppercase; margin-top:0.2rem; }
+.fp-body { padding: 1.5rem; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display:block; font-size:0.6rem; letter-spacing:0.25em; text-transform:uppercase;
+  color:var(--red); font-weight:700; margin-bottom:0.3rem;
+}
+.form-group input {
+  width:100%; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(192,32,42,0.2); border-radius:0;
+  color: var(--white); font-family:'Rajdhani',sans-serif;
+  font-size:1rem; font-weight:500; padding: 0.55rem 0.8rem;
+  outline:none; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.form-group input:focus {
+  border-color: var(--red); background: rgba(192,32,42,0.05);
+  box-shadow: 0 0 0 2px rgba(192,32,42,0.1);
+}
+input[type="date"]::-webkit-calendar-picker-indicator{
+  filter:invert(1) brightness(0.7) sepia(1) saturate(5) hue-rotate(310deg); cursor:pointer;
+}
+
+.photo-drop {
+  width:100%; aspect-ratio:1/1; border: 1px dashed rgba(192,32,42,0.4);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; position:relative; overflow:hidden;
+  background: rgba(192,32,42,0.03); transition: border-color 0.2s, background 0.2s;
+}
+.photo-drop:hover { border-color:var(--red); background:rgba(192,32,42,0.07); }
+.photo-drop input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.photo-drop img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+.ph-hint { pointer-events:none; text-align:center; }
+.ph-icon { font-size:1.8rem; display:block; opacity:0.4; margin-bottom:0.3rem; }
+.ph-text { font-size:0.62rem; letter-spacing:0.2em; color:var(--gray); text-transform:uppercase; }
+
+.plan-tag {
+  border: 1px solid var(--red); background: var(--red-faint);
+  padding: 0.9rem 1rem;
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:1.2rem;
+}
+.plan-l { display:flex; align-items:center; gap:0.6rem; }
+.plan-dot {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--red); box-shadow:0 0 8px var(--red); flex-shrink:0;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{ 0%,100%{box-shadow:0 0 6px var(--red);} 50%{box-shadow:0 0 14px var(--red);} }
+.plan-name { font-size:0.9rem; font-weight:700; letter-spacing:0.05em; }
+.plan-sub { font-size:0.6rem; color:var(--gray); letter-spacing:0.1em; }
+.plan-price { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; color:var(--red); letter-spacing:0.05em; line-height:1; text-align:right; }
+.plan-price small { display:block; font-size:0.55rem; font-family:'Rajdhani',sans-serif; color:var(--gray); letter-spacing:0.15em; }
+
+.btn-send {
+  width:100%; padding:0.9rem; background: var(--red); color:#fff;
+  font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:0.2em;
+  border:none; cursor:pointer; transition: background 0.2s;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.btn-send:hover { background:#e02530; }
+.btn-send:active { transform:scale(0.99); }
+#send-status {
+  margin-top:0.7rem; font-size:0.72rem; letter-spacing:0.12em;
+  text-align:center; min-height:1.1em; color:var(--gray); text-transform:uppercase;
+}
+#send-status.ok { color:#4caf50; }
+#send-status.err { color:var(--red); }
+
+.benefits { display:flex; flex-direction:column; gap:0.75rem; }
+.benefit {
+  background:var(--panel); border:1px solid var(--border);
+  border-left: 3px solid var(--red-deep);
+  padding: 0.9rem 1rem 0.9rem 1.1rem;
+  position:relative; overflow:hidden; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.benefit:hover { border-color: var(--red); box-shadow: 0 0 20px rgba(192,32,42,0.1); }
+.benefit.red { border-left-color: var(--red); background: rgba(192,32,42,0.07); }
+.benefit.featured { border-left-color: var(--white); }
+.b-title { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:0.08em; color:var(--white); margin-bottom:0.2rem; }
+.benefit.red .b-title { color:#ff5555; }
+.benefit.featured .b-title { color:#fff; }
+.b-desc { font-size:0.78rem; color:#888; line-height:1.55; font-weight:400; }
+.b-badge { position:absolute; top:0.6rem; right:0.7rem; font-size:0.5rem; letter-spacing:0.15em; padding:0.15rem 0.5rem; text-transform:uppercase; font-weight:700; }
+.benefit.red .b-badge { background:var(--red-deep); color:#ff7070; }
+.benefit.featured .b-badge { background:rgba(255,255,255,0.1); color:#ccc; border:1px solid rgba(255,255,255,0.2); }
+
+.card-section { grid-column: 1 / -1; display:none; animation: fadeUp 0.5s ease; }
+.card-section.show { display:block; }
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.cs-title {
+  font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:0.15em;
+  color:var(--red); text-align:center; margin-bottom:1.2rem;
+}
+
+/* ── ID CARD — DNI STYLE ── */
+#id-card {
+  width: 100%; max-width: 780px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 14px;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: row;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.9), 0 0 0 1px rgba(192,32,42,0.3);
+  min-height: 240px;
+  color: #111;
+}
+
+/* left dark panel */
+.card-left {
+  width: 190px; flex-shrink: 0;
+  background: #111;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 1.8rem 1.2rem 1.2rem;
+  position: relative; z-index: 2;
+  gap: 0.7rem;
+}
+/* red top bar inside left panel */
+.card-left::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:5px;
+  background: linear-gradient(to right, var(--red-deep), var(--red));
+}
+
+.card-photo-frame {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  border: 3px solid var(--red);
+  overflow: hidden;
+  background: #2a2a2a;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 4px rgba(192,32,42,0.18);
+  flex-shrink: 0;
+}
+.card-photo-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+.card-photo-frame .no-photo {
+  font-size: 3rem; opacity: 0.25; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+
+.card-gym-tag {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.05rem; letter-spacing: 0.18em;
+  color: var(--red); text-align: center; line-height: 1;
+}
+.card-gym-sub {
+  font-size: 0.52rem; letter-spacing: 0.22em;
+  color: #666; text-align: center; text-transform: uppercase;
+}
+.card-active {
+  display: flex; align-items: center; gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+.active-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red); box-shadow: 0 0 7px var(--red);
+  animation: pulse 2s ease-in-out infinite;
+}
+.active-label { font-size: 0.55rem; letter-spacing: 0.2em; color: #666; text-transform: uppercase; }
+
+/* right white panel */
+.card-right {
+  flex: 1; padding: 0;
+  display: flex; flex-direction: column;
+  position: relative; z-index: 2;
+  background: #fff;
+}
+
+/* red top header bar */
+.card-header-bar {
+  background: var(--red);
+  padding: 0.55rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem; letter-spacing: 0.2em;
+  color: #fff; line-height: 1;
+}
+.card-header-badge {
+  font-size: 0.55rem; letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.7); text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* divider line under title */
+.card-divider-h {
+  height: 1px; background: #e0e0e0; margin: 0 1.5rem;
+}
+
+/* body of right panel */
+.card-body {
+  padding: 0.9rem 1.5rem 1rem;
+  display: flex; flex-direction: column; gap: 0.55rem;
+  flex: 1;
+}
+
+.card-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.6rem; font-weight: 700;
+  color: #111; line-height: 1; letter-spacing: 0.02em;
+}
+
+.card-fields {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.55rem 1.5rem;
+}
+.cf label {
+  font-size: 0.55rem; letter-spacing: 0.2em;
+  color: #999; text-transform: uppercase;
+  display: block; margin-bottom: 2px; font-weight: 700;
+}
+.cf .cv {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95rem; color: #222;
+  font-weight: 600; line-height: 1.2;
+}
+.cf .cv.red { color: var(--red); font-family: 'Share Tech Mono', monospace; font-size: 1rem; }
+
+/* bottom strip */
+.card-footer-strip {
+  background: #f5f5f5;
+  border-top: 1px solid #e8e8e8;
+  padding: 0.4rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-footer-strip span {
+  font-size: 0.52rem; letter-spacing: 0.14em;
+  color: #aaa; text-transform: uppercase; font-weight: 600;
+}
+.card-footer-strip .access-tag {
+  background: var(--red); color: #fff;
+  font-size: 0.55rem; font-weight: 700; letter-spacing: 0.15em;
+  padding: 0.18rem 0.6rem; border-radius: 3px; text-transform: uppercase;
+}
+
+.btn-capture {
+  display:block; margin:1rem auto 0; padding:0.6rem 2rem;
+  border:1px solid var(--red); background:transparent; color:var(--red);
+  font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:0.18em;
+  cursor:pointer; transition:background 0.2s, color 0.2s;
+}
+.btn-capture:hover { background:var(--red); color:#fff; }
+
+.legal {
+  grid-column:1/-1; border-top:1px solid rgba(192,32,42,0.15);
+  padding-top:1rem; margin-top:1rem;
+  font-size:0.62rem; color:#444; line-height:1.7; text-align:center; letter-spacing:0.05em;
+}
+.legal strong { color:rgba(192,32,42,0.5); }
+
+/* ── TABS ── */
+.tabs-nav {
+  display: flex; justify-content: center; gap: 0;
+  margin-bottom: 2rem; border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  background: none; border: none; color: var(--gray);
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+  letter-spacing: 0.15em; padding: 0.8rem 2.5rem;
+  cursor: pointer; position: relative; transition: color 0.2s;
+  text-transform: uppercase;
+}
+.tab-btn::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 2px; background: var(--red); transform: scaleX(0);
+  transition: transform 0.25s;
+}
+.tab-btn.active { color: var(--white); }
+.tab-btn.active::after { transform: scaleX(1); }
+.tab-btn:hover { color: var(--white); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── CONSULTA FORM ── */
+.consulta-wrap {
+  max-width: 520px; margin: 0 auto;
+}
+.consulta-result {
+  display: none; margin-top: 1.5rem;
+  background: var(--panel); border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+  animation: fadeUp 0.4s ease;
+}
+.consulta-result.show { display: block; }
+.consulta-result::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(to right, var(--red-deep), var(--red), var(--red-deep));
+}
+.cr-head {
+  padding: 0.9rem 1.2rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.cr-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #4caf50; box-shadow: 0 0 8px #4caf50;
+  animation: pulse 2s ease-in-out infinite; flex-shrink: 0;
+}
+.cr-dot.expired { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.cr-head-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 1rem;
+  letter-spacing: 0.12em; color: var(--white);
+}
+.cr-body { padding: 1rem 1.2rem; }
+.cr-fields {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.7rem; margin-bottom: 0.9rem;
+}
+.cr-field label {
+  font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--red); font-weight: 700; display: block; margin-bottom: 2px;
+}
+.cr-field .cr-val {
+  font-family: 'Rajdhani', sans-serif; font-size: 0.95rem;
+  font-weight: 600; color: var(--white);
+}
+.cr-detail {
+  font-size: 0.78rem; color: #888; border-top: 1px solid var(--border);
+  padding-top: 0.7rem; line-height: 1.6;
+}
+.cr-detail strong { color: #4caf50; }
+.cr-detail strong.exp { color: var(--red); }
+
+/* mini consulta card embed */
+.cr-card-embed {
+  margin-top: 1rem; border-radius: 8px; overflow: hidden;
+  background: #fff; display: flex; flex-direction: row;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  min-height: 120px;
+}
+.cce-left {
+  width: 110px; flex-shrink: 0; background: #111;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 1rem 0.7rem; gap: 0.4rem;
+  position: relative;
+}
+.cce-left::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background: linear-gradient(to right, var(--red-deep), var(--red));
+}
+.cce-photo {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 2px solid var(--red); overflow: hidden; background: #2a2a2a;
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+}
+.cce-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.cce-gym { font-family:'Bebas Neue',sans-serif; font-size:0.75rem; letter-spacing:0.15em; color:var(--red); }
+.cce-sub { font-size:0.4rem; letter-spacing:0.18em; color:#555; text-transform:uppercase; }
+.cce-status { display:flex; align-items:center; gap:0.25rem; margin-top:0.2rem; }
+.cce-sdot { width:5px; height:5px; border-radius:50%; background:#4caf50; box-shadow:0 0 5px #4caf50; }
+.cce-slabel { font-size:0.42rem; letter-spacing:0.15em; color:#666; text-transform:uppercase; }
+.cce-right {
+  flex: 1; display: flex; flex-direction: column; background: #fff;
+}
+.cce-header {
+  background: var(--red); padding: 0.3rem 0.9rem;
+  display: flex; align-items:center; justify-content:space-between;
+}
+.cce-header-title { font-family:'Bebas Neue',sans-serif; font-size:0.85rem; letter-spacing:0.18em; color:#fff; }
+.cce-header-badge { font-size:0.42rem; letter-spacing:0.15em; color:rgba(255,255,255,0.7); text-transform:uppercase; }
+.cce-body { padding: 0.5rem 0.9rem 0.6rem; flex:1; }
+.cce-name { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:#111; line-height:1; }
+.cce-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.3rem 1rem; margin-top:0.35rem; }
+.cce-f label { font-size:0.42rem; letter-spacing:0.18em; color:#999; text-transform:uppercase; display:block; }
+.cce-f .cce-v { font-family:'Rajdhani',sans-serif; font-size:0.72rem; color:#222; font-weight:600; }
+.cce-f .cce-v.green { color:#2e7d32; font-weight:700; }
+.cce-footer {
+  background:#f5f5f5; border-top:1px solid #e8e8e8;
+  padding:0.2rem 0.9rem; display:flex; align-items:center; justify-content:space-between;
+}
+.cce-footer span { font-size:0.4rem; letter-spacing:0.12em; color:#aaa; text-transform:uppercase; }
+.cce-footer .cce-access { background:var(--red); color:#fff; font-size:0.42rem; font-weight:700; letter-spacing:0.12em; padding:0.12rem 0.4rem; border-radius:2px; }
+
+/* ── ALERTAS VENCIMIENTO ── */
+.alerta-item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.65rem 0.9rem; margin-bottom: 0.45rem;
+  border-left: 3px solid;
+  font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; font-weight: 600;
+}
+.alerta-item.critica { background: rgba(192,32,42,0.12); border-color: var(--red); color: #ff7070; }
+.alerta-item.aviso   { background: rgba(245,166,35,0.09); border-color: #f5a623; color: #f5c842; }
+.alerta-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; animation: pulse 2s ease-in-out infinite; }
+.alerta-item.critica .alerta-dot { background:var(--red); box-shadow:0 0 7px var(--red); }
+.alerta-item.aviso   .alerta-dot { background:#f5a623; box-shadow:0 0 7px #f5a623; }
+
+/* ── TABLA REGISTROS ── */
+#reg-tbody tr {
+  border-bottom: 1px solid rgba(192,32,42,0.1);
+  transition: background 0.15s;
+}
+#reg-tbody tr:hover { background: rgba(192,32,42,0.05); }
+#reg-tbody td {
+  padding: 0.6rem 0.8rem; font-size: 0.9rem; font-weight: 500;
+  color: var(--white); white-space: nowrap;
+}
+.estado-badge {
+  font-size: 0.55rem; font-weight: 700; letter-spacing: 0.14em;
+  padding: 0.18rem 0.55rem; text-transform: uppercase; border-radius: 2px;
+}
+.estado-badge.activo  { background: rgba(76,175,80,0.15); color: #4caf50; border: 1px solid rgba(76,175,80,0.3); }
+.estado-badge.proximo { background: rgba(245,166,35,0.15); color: #f5a623; border: 1px solid rgba(245,166,35,0.3); }
+.estado-badge.vencido { background: rgba(192,32,42,0.15); color: #ff5555; border: 1px solid rgba(192,32,42,0.3); }
+.btn-renovar {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.85rem; letter-spacing: 0.14em;
+  padding: 0.22rem 0.7rem; background: transparent;
+  border: 1px solid rgba(192,32,42,0.5); color: var(--red);
+  cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap;
+}
+.btn-renovar:hover { background: var(--red); color: #fff; }
+.btn-borrar {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.85rem; letter-spacing: 0.14em;
+  padding: 0.22rem 0.6rem; background: transparent;
+  border: 1px solid rgba(255,255,255,0.08); color: #444;
+  cursor: pointer; transition: color 0.15s; margin-left: 0.3rem;
+}
+.btn-borrar:hover { color: #888; }
+
+/* ── BARRA PROGRESO MEMBRESÍA ── */
+.dias-cell { min-width: 140px; }
+.dias-label {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+  margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline;
+}
+.dias-label .dias-num { font-family: 'Share Tech Mono', monospace; font-size: 0.95rem; }
+.dias-label .dias-texto { font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: #666; }
+.progress-bar-bg {
+  width: 100%; height: 5px; background: rgba(255,255,255,0.07);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* ── MODAL PIN ── */
+.pin-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85); z-index: 9999;
+  align-items: center; justify-content: center;
+}
+.pin-overlay.show { display: flex; }
+.pin-box {
+  background: #161616; border: 1px solid rgba(192,32,42,0.4);
+  padding: 2rem 2.2rem; min-width: 300px; position: relative;
+  text-align: center;
+}
+.pin-box::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(to right, var(--red-deep), var(--red), var(--red-deep));
+}
+.pin-title { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:0.18em; color:var(--white); margin-bottom:0.3rem; }
+.pin-sub   { font-size:0.6rem; letter-spacing:0.2em; color:#555; text-transform:uppercase; margin-bottom:1.2rem; }
+.pin-input {
+  width: 100%; text-align: center; letter-spacing: 0.5em;
+  font-family: 'Share Tech Mono', monospace; font-size: 1.4rem;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(192,32,42,0.25);
+  color: var(--white); padding: 0.6rem; outline: none; margin-bottom: 0.8rem;
+}
+.pin-input:focus { border-color: var(--red); }
+.pin-err { font-size:0.65rem; letter-spacing:0.15em; color:var(--red); text-transform:uppercase; min-height:1em; margin-bottom:0.6rem; }
+.pin-btn {
+  width:100%; padding:0.7rem; background:var(--red); color:#fff;
+  font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:0.2em;
+  border:none; cursor:pointer;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.pin-cancel { margin-top:0.6rem; font-size:0.6rem; letter-spacing:0.15em; color:#444; text-transform:uppercase; cursor:pointer; }
+.pin-cancel:hover { color:#777; }
+
+/* Botones admin ocultos por defecto */
+.admin-only { display: none !important; }
+body.admin-mode .admin-only { display: inline-flex !important; }
+</style>
+</head>
+<body>
+
+<!-- Modal PIN admin -->
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-box">
+    <div class="pin-title">🔐 Acceso Admin</div>
+    <div class="pin-sub">Introduce el PIN para continuar</div>
+    <input class="pin-input" type="password" id="pin-input" maxlength="6" placeholder="••••••"
+      onkeydown="if(event.key==='Enter') checkPin()">
+    <div class="pin-err" id="pin-err"></div>
+    <button class="pin-btn" onclick="checkPin()">CONFIRMAR</button>
+    <div class="pin-cancel" onclick="closePinModal()">Cancelar</div>
+  </div>
+</div>
+
+<header>
+  <div class="logo-line">
+    <div class="logo-dash"></div>
+    <h1 class="logo-text">GYM <em>SANDY</em></h1>
+    <div class="logo-dash r"></div>
+  </div>
+  <p class="logo-sub">Sistema de Membresías · 2025</p>
+</header>
+
+<div style="max-width:1060px; margin:0 auto; padding:0 1.5rem;">
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('inscripcion', this)">▶ Inscripción</button>
+    <button class="tab-btn" onclick="switchTab('consulta', this)">🔍 Consulta de Membresía</button>
+    <button class="tab-btn" onclick="switchTab('registros', this)">📋 Registros</button>
+  </div>
+</div>
+
+<div id="tab-inscripcion" class="tab-content active">
+<div class="wrap">
+
+  <div class="form-panel">
+    <div class="fp-head">
+      <div class="fp-title">Datos del Miembro</div>
+      <div class="fp-sub">Rellene todos los campos para generar su carnet</div>
+    </div>
+    <div class="fp-body">
+      <div class="form-group">
+        <label>Nombre y Apellido</label>
+        <input type="text" id="f-name" placeholder="Ej. Carlos Martínez López">
+      </div>
+      <div class="form-group">
+        <label>Fecha de Nacimiento</label>
+        <input type="date" id="f-dob">
+      </div>
+      <div class="form-group">
+        <label>Citizen ID / DNI</label>
+        <input type="text" id="f-id" placeholder="Ej. 12345678A">
+      </div>
+      <div class="form-group">
+        <label>&#128084; Nombre y Apellido del Empleado <span style="color:var(--red);">*</span></label>
+        <input type="text" id="f-emp" placeholder="Ej. María García López">
+      </div>
+
+      <!-- campos ocultos — calculados automáticamente al enviar -->
+      <input type="hidden" id="f-start">
+      <input type="hidden" id="f-exp">
+
+      <div class="plan-tag">
+        <div class="plan-l">
+          <div class="plan-dot"></div>
+          <div>
+            <div class="plan-name">Acceso Total 24/7</div>
+            <div class="plan-sub">Membresía mensual · Siempre disponible</div>
+          </div>
+        </div>
+        <div class="plan-price" style="font-size:1.1rem; letter-spacing:0.08em;">24/7<small>acceso libre</small></div>
+      </div>
+
+      <button class="btn-send" onclick="sendForm()">▶ COMPLETAR INSCRIPCIÓN</button>
+      <div id="send-status"></div>
+    </div>
+  </div>
+
+  <div class="benefits">
+    <div class="benefit red" style="border-left-color:var(--red);">
+      <div class="b-badge red">Acceso Total</div>
+      <div class="b-title">🏋️ Uso completo de la maquinaria — 24/7</div>
+      <div class="b-desc">Este carnet otorga acceso ilimitado a toda la maquinaria del gimnasio las 24 horas del día, los 7 días de la semana. Cardio, pesas libres, máquinas de fuerza, zona funcional y área de estiramientos disponibles en todo momento.</div>
+    </div>
+    <div class="benefit featured" style="border-left-color:var(--white);">
+      <div class="b-badge featured">Siempre disponible</div>
+      <div class="b-title">🔓 Acceso libre a las instalaciones</div>
+      <div class="b-desc">El portador de este carnet podrá acceder libremente a las instalaciones de <strong style="color:#ddd">Gym Sandy</strong> independientemente de si el gimnasio se encuentra en horario activo o cerrado al público general. El acceso es personal e intransferible.</div>
+    </div>
+    <div class="benefit" style="border-left-color:#f5a623; background:rgba(245,166,35,0.06);">
+      <div class="b-badge" style="background:rgba(245,166,35,0.15); color:#f5a623; border:1px solid rgba(245,166,35,0.3);">Incluido</div>
+      <div class="b-title" style="color:#f5a623;">🥊 3x3 Gratis — Una vez por semana</div>
+      <div class="b-desc">Como miembro, tienes acceso a <strong style="color:#ccc">una sesión de 3x3 gratuita por semana</strong>. Cada vez que utilices este beneficio quedará registrado en tu membresía con la semana correspondiente. Consulta disponibilidad con el equipo.</div>
+    </div>
+    <div class="benefit" style="border-left-color:rgba(192,32,42,0.5); background:rgba(192,32,42,0.04);">
+      <div class="b-title" style="font-size:0.85rem; color:#888;">🤝 Compromiso del miembro</div>
+      <div class="b-desc">El uso de las instalaciones y maquinaria implica la aceptación expresa de mantener en todo momento el respeto y el cuidado necesario sobre las instalaciones, el equipamiento y el entorno del gimnasio. El incumplimiento de esta norma podrá suponer la revocación del acceso.</div>
+    </div>
+    <div class="benefit" style="border-left-color:rgba(192,32,42,0.5); background:rgba(192,32,42,0.04);">
+      <div class="b-title" style="font-size:0.85rem; color:#888;">⚠️ Condiciones de uso</div>
+      <div class="b-desc">Este carnet es <strong style="color:#aaa">personal e intransferible</strong>. Gym Sandy se reserva el derecho de modificar las condiciones de acceso. El titular asume plena responsabilidad sobre el uso que haga de las instalaciones fuera del horario habitual de apertura.</div>
+    </div>
+  </div>
+
+  <!-- CARD PREVIEW -->
+  <div class="card-section" id="card-section">
+    <div class="cs-title">▸ CARNET DE MEMBRESÍA GENERADO ◂</div>
+    <div id="id-card">
+      <div class="card-left">
+        <div class="card-photo-frame" id="card-photo-frame">
+          <span class="no-photo">👤</span>
+        </div>
+        <div class="card-gym-tag">GYM SANDY</div>
+        <div class="card-gym-sub">Carnet Oficial</div>
+        <div class="card-active">
+          <div class="active-dot"></div>
+          <span class="active-label">Activo</span>
+        </div>
+      </div>
+
+      <div class="card-right">
+        <div class="card-header-bar">
+          <div class="card-header-title">IDENTIFICACIÓN</div>
+          <div class="card-header-badge">Gym Sandy · Miembro Oficial</div>
+        </div>
+        <div class="card-divider-h"></div>
+
+        <div class="card-body">
+          <div class="card-name" id="card-name">—</div>
+
+          <div class="card-fields">
+            <div class="cf">
+              <label>F. Nacimiento</label>
+              <div class="cv" id="card-dob">—</div>
+            </div>
+            <div class="cf">
+              <label>Inscripción</label>
+              <div class="cv" id="card-start">—</div>
+            </div>
+            <div class="cf">
+              <label>Citizen ID</label>
+              <div class="cv red" id="card-id-num">—</div>
+            </div>
+            <div class="cf">
+              <label>Vencimiento</label>
+              <div class="cv" id="card-exp">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer-strip">
+          <span>Personal e intransferible · Gym Sandy 2025</span>
+          <span class="access-tag">Acceso 24/7</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn-capture" onclick="captureCard()">📸 Descargar Carnet como Imagen</button>
+  </div>
+
+  <div class="legal">
+    <strong>⚠️ Condiciones de uso:</strong> El presente carnet otorga acceso a todas las instalaciones y maquinaria de Gym Sandy las 24 horas del día, los 7 días de la semana, independientemente del horario de apertura habitual. El titular se compromete expresamente a mantener el respeto y el cuidado de todas las instalaciones y equipamientos en todo momento. La membresía es personal e intransferible. El incumplimiento de las normas de uso podrá conllevar la revocación inmediata del acceso. Gym Sandy no se hace responsable de accidentes o desperfectos producidos fuera del horario de atención al público.
+  </div>
+</div>
+</div><!-- end tab-inscripcion -->
+
+<!-- TAB: CONSULTA DE MEMBRESÍA -->
+<div id="tab-consulta" class="tab-content">
+  <!-- Banner de alertas de vencimiento -->
+  <div id="alertas-banner" style="display:none; max-width:520px; margin:0 auto 1.2rem; padding:0 1.5rem;"></div>
+  <div class="wrap" style="display:block; padding-top:1rem;">
+    <div class="consulta-wrap">
+      <div class="form-panel">
+        <div class="fp-head">
+          <div class="fp-title">🔍 Consulta de Membresía</div>
+          <div class="fp-sub">Introduce los datos para ver el estado de tu membresía</div>
+        </div>
+        <div class="fp-body">
+          <div class="form-group" style="position:relative;">
+            <label>Nombre y Apellido del Miembro</label>
+            <input type="text" id="c-name" placeholder="Ej. Ishtar Drakov" autocomplete="off" oninput="onConsultaNameInput(this.value)">
+            <div id="c-autocomplete" style="display:none; position:absolute; left:0; right:0; background:#1a1a1a; border:1px solid rgba(192,32,42,0.4); border-top:none; z-index:100; max-height:160px; overflow-y:auto;"></div>
+          </div>
+          <input type="hidden" id="c-today">
+          <div class="form-group">
+            <label>Fecha de Vencimiento de Membresía</label>
+            <input type="date" id="c-exp">
+            <div id="c-exp-hint" style="font-size:0.6rem; letter-spacing:0.15em; color:#4caf50; margin-top:0.3rem; text-transform:uppercase; display:none;">✔ Cargado desde registro</div>
+          </div>
+          <button class="btn-send" id="btn-consultar" onclick="consultarMembresia()">🔍 CONSULTAR MEMBRESÍA</button>
+          <div id="consulta-status"></div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="consulta-result" id="consulta-result">
+        <div class="cr-head">
+          <div class="cr-dot" id="cr-dot"></div>
+          <div class="cr-head-title" id="cr-head-title">Consulta de Membresía — ACTIVO</div>
+        </div>
+        <div class="cr-body">
+          <div class="cr-fields">
+            <div class="cr-field">
+              <label>👤 Miembro</label>
+              <div class="cr-val" id="cr-name">—</div>
+            </div>
+            <div class="cr-field">
+              <label>⏳ Vencimiento</label>
+              <div class="cr-val" id="cr-exp">—</div>
+            </div>
+            <div class="cr-field">
+              <label>📊 Estado</label>
+              <div class="cr-val" id="cr-estado">—</div>
+            </div>
+          </div>
+          <div class="cr-fields" style="grid-template-columns:1fr; margin-top:0;">
+            <div class="cr-field">
+              <label>📅 Fecha de Hoy</label>
+              <div class="cr-val" id="cr-today">—</div>
+            </div>
+          </div>
+          <div class="cr-detail">
+            <label style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--red); font-weight:700; display:block; margin-bottom:4px;">📋 Detalle</label>
+            <span id="cr-detalle">—</span>
+          </div>
+          <!-- mini card embed -->
+          <div class="cr-card-embed" id="cr-card-embed">
+            <div class="cce-left">
+              <div class="cce-photo" id="cce-photo"><span>👤</span></div>
+              <div class="cce-gym">GYM SANDY</div>
+              <div class="cce-sub">Carnet Oficial</div>
+              <div class="cce-status">
+                <div class="cce-sdot"></div>
+                <span class="cce-slabel" id="cce-slabel">Activo</span>
+              </div>
+            </div>
+            <div class="cce-right">
+              <div class="cce-header">
+                <div class="cce-header-title">IDENTIFICACIÓN</div>
+                <div class="cce-header-badge">Gym Sandy · Consulta Membresía</div>
+              </div>
+              <div class="cce-body">
+                <div class="cce-name" id="cce-name">—</div>
+                <div class="cce-grid">
+                  <div class="cce-f">
+                    <label>F. Hoy</label>
+                    <div class="cce-v" id="cce-today">—</div>
+                  </div>
+                  <div class="cce-f">
+                    <label>Vencimiento</label>
+                    <div class="cce-v" id="cce-venc">—</div>
+                  </div>
+                  <div class="cce-f">
+                    <label>Estado</label>
+                    <div class="cce-v green" id="cce-estado">ACTIVO</div>
+                  </div>
+                  <div class="cce-f">
+                    <label>Detalle</label>
+                    <div class="cce-v" id="cce-detalle" style="font-size:0.65rem; color:#444;">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="cce-footer">
+                <span>Personal e intransferible · Gym Sandy 2025</span>
+                <span class="cce-access">ACCESO 24/7</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- end tab-consulta -->
+
+<!-- TAB: REGISTROS -->
+<div id="tab-registros" class="tab-content">
+  <div class="wrap" style="display:block; padding-top:1rem;">
+    <div style="max-width:860px; margin:0 auto;">
+
+      <!-- Cabecera + buscador -->
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.14em; color:var(--white);">📋 Registro de Miembros</div>
+          <div style="font-size:0.6rem; letter-spacing:0.2em; color:var(--gray); text-transform:uppercase;" id="reg-count">—</div>
+        </div>
+        <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="reg-search" placeholder="Buscar por nombre o ID…" oninput="renderRegistros()"
+            style="background:rgba(255,255,255,0.04); border:1px solid rgba(192,32,42,0.25); color:var(--white);
+                   font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:500;
+                   padding:0.45rem 0.8rem; outline:none; width:220px;">
+          <span id="sync-status" style="font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:#666;"></span>
+          <button onclick="requireAdmin(exportarJSON)"
+            class="admin-only"
+            style="padding:0.45rem 1.1rem; background:transparent; border:1px solid rgba(192,32,42,0.4);
+                   color:var(--red); font-family:'Bebas Neue',sans-serif; font-size:0.95rem;
+                   letter-spacing:0.14em; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">⬇ Exportar JSON</button>
+          <button onclick="requireAdmin(importarJSON)"
+            class="admin-only"
+            style="padding:0.45rem 1.1rem; background:transparent; border:1px solid rgba(76,175,80,0.4);
+                   color:#4caf50; font-family:'Bebas Neue',sans-serif; font-size:0.95rem;
+                   letter-spacing:0.14em; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">⬆ Importar JSON</button>
+          <button onclick="requireAdmin(borrarTodo)"
+            class="admin-only"
+            style="padding:0.45rem 1.1rem; background:transparent; border:1px solid rgba(255,255,255,0.1);
+                   color:#555; font-family:'Bebas Neue',sans-serif; font-size:0.95rem;
+                   letter-spacing:0.14em; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">🗑 Borrar todo</button>
+          <button onclick="toggleAdmin()"  id="btn-admin-toggle"
+            style="padding:0.45rem 1.1rem; background:transparent; border:1px solid rgba(255,255,255,0.08);
+                   color:#444; font-family:'Bebas Neue',sans-serif; font-size:0.95rem;
+                   letter-spacing:0.14em; cursor:pointer;">🔐 Admin</button>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div style="overflow-x:auto;">
+        <table id="reg-table" style="width:100%; border-collapse:collapse; font-family:'Rajdhani',sans-serif;">
+          <thead>
+            <tr style="border-bottom:2px solid rgba(192,32,42,0.4);">
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap;">👤 Nombre</th>
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap;">🪪 Citizen ID</th>
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap;">📅 Inscripción</th>
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap;">⏳ Vencimiento</th>
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap;">📊 Estado</th>
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap; min-width:150px;">⏱ Tiempo restante</th>
+              <th style="text-align:left; font-size:0.55rem; letter-spacing:0.22em; color:var(--red); text-transform:uppercase; padding:0.5rem 0.8rem; font-weight:700; white-space:nowrap;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="reg-tbody"></tbody>
+        </table>
+        <div id="reg-empty" style="display:none; text-align:center; padding:3rem 1rem; color:#444; font-size:0.85rem; letter-spacing:0.1em; text-transform:uppercase;">Sin miembros registrados</div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- end tab-registros -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// ── Webhooks ──
+const WEBHOOK_INSCRIPCION = 'https://discord.com/api/webhooks/1502949877896712233/m1DN2ViKFZw1XmfODNavJSov1AXhdBG_k7Z0Dnh7pxeaCh1wZ1pJp8oZRXN4vTLtxiJU';
+const WEBHOOK_CONSULTA    = 'https://discord.com/api/webhooks/1508056648374157323/OmQv1x2WBNVcNUqzwyPJDoluZjBX888E6NqVmUXzG2bAGNdpmKDTP3b-DSYDzLAId5Yo';
+
+// Foto fija del gym
+const GYM_PHOTO_URL = 'https://i.imgur.com/VZr6mx3.jpeg';
+let photoDataUrl = GYM_PHOTO_URL; // siempre usa la imagen del gym
+
+// ── JSONBIN.IO — BASE DE DATOS COMPARTIDA ──
+const JSONBIN_BIN_ID = '6a1aa6fe21f9ee59d29d23a5';
+const JSONBIN_API_KEY = '$2a$10$HrGlKpEup29GO5sfqPnggOIdDAMsBzu1iL42gAB4Do0eW4JntW0R2';
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+let _membrosCache = {};  // caché local en memoria
+
+function setSyncStatus(msg, color) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = color || '#666';
+}
+
+async function loadMembrosFromCloud() {
+  setSyncStatus('⏳ Cargando datos…', '#f5a623');
+  try {
+    const res = await fetch(JSONBIN_URL + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_API_KEY }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    _membrosCache = data.record.members || data.record || {};
+    setSyncStatus('✔ Sincronizado', '#4caf50');
+    setTimeout(() => setSyncStatus('', ''), 2500);
+  } catch(e) {
+    _membrosCache = {};
+    setSyncStatus('⚠ Sin conexión — datos locales', '#f5a623');
+  }
+}
+
+async function persistMembros() {
+  setSyncStatus('⏫ Guardando…', '#f5a623');
+  try {
+    const res = await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JSONBIN_API_KEY
+      },
+      body: JSON.stringify({ members: _membrosCache })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setSyncStatus('✔ Guardado', '#4caf50');
+    setTimeout(() => setSyncStatus('', ''), 2000);
+  } catch(e) {
+    setSyncStatus('✘ Error al guardar', '#ff5555');
+  }
+}
+
+function getMembros() {
+  return _membrosCache;
+}
+
+async function saveMiembro(name, exp, id, start) {
+  const key = name.trim().toLowerCase();
+  _membrosCache[key] = { name: name.trim(), exp, id: id || '', start: start || isoToday() };
+  await persistMembros();
+}
+
+async function borrarMiembro(key) {
+  delete _membrosCache[key];
+  await persistMembros();
+  renderRegistros();
+}
+
+async function borrarTodo() {
+  if (!confirm('¿Borrar todos los registros? Esta acción no se puede deshacer.')) return;
+  _membrosCache = {};
+  await persistMembros();
+  renderRegistros();
+}
+
+// ── IMPORTAR / EXPORTAR JSON ──
+function exportarJSON() {
+  const members = getMembros();
+  if (!Object.keys(members).length) { alert('No hay miembros registrados.'); return; }
+  const json = JSON.stringify(members, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `gym-sandy-backup-${isoToday()}.json`;
+  link.click();
+}
+
+function importarJSON() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      // Validar estructura mínima
+      const valido = typeof data === 'object' && !Array.isArray(data);
+      if (!valido) { alert('Archivo JSON inválido.'); return; }
+      const total = Object.keys(data).length;
+      if (!confirm(`¿Importar ${total} miembro(s)? Los registros existentes se combinarán.`)) return;
+      // Merge: los importados no sobreescriben los más recientes si ya existen
+      _membrosCache = { ..._membrosCache, ...data };
+      await persistMembros();
+      renderRegistros();
+      alert(`✔ ${total} miembro(s) importados correctamente.`);
+    } catch(err) {
+      alert('Error al leer el archivo. Asegúrate de que es un JSON válido.');
+    }
+  };
+  input.click();
+}
+
+// ── Tab switching ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'consulta')  renderAlertas();
+  if (tab === 'registros') renderRegistros();
+}
+
+// ── Helpers de fecha ──
+function isoToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmt(val) {
+  if (!val) return '—';
+  const [y,m,d] = val.split('-');
+  return `${d}/${m}/${y}`;
+}
+function setStatus(id, msg, cls) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = cls || '';
+}
+
+// ── Calcula vencimiento: mismo día del mes siguiente ──
+function addOneMonth(isoDate) {
+  const d = new Date(isoDate + 'T00:00:00');
+  const targetMonth = d.getMonth() + 1; // mes siguiente (0-indexed)
+  const targetYear  = d.getFullYear() + (targetMonth > 11 ? 1 : 0);
+  const month       = targetMonth % 12;
+  // Último día del mes siguiente (por si el mes destino tiene menos días)
+  const lastDay = new Date(targetYear, month + 1, 0).getDate();
+  const day     = Math.min(d.getDate(), lastDay);
+  return `${targetYear}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+// ── Init: cargar datos desde la nube al arrancar ──
+(async () => {
+  await loadMembrosFromCloud();
+  renderRegistros();   // refrescar tabla con los datos cargados
+  renderAlertas();
+})();
+
+// ── Init fecha de hoy en campo oculto consulta ──
+document.getElementById('c-today').value = isoToday();
+
+// ── Autocomplete consulta por nombre desde localStorage ──
+function onConsultaNameInput(val) {
+  const ac = document.getElementById('c-autocomplete');
+  const hint = document.getElementById('c-exp-hint');
+  if (!val || val.length < 2) { ac.style.display = 'none'; return; }
+  const members = getMembros();
+  const matches = Object.values(members).filter(m =>
+    m.name.toLowerCase().includes(val.toLowerCase())
+  );
+  if (!matches.length) { ac.style.display = 'none'; return; }
+  ac.innerHTML = matches.map(m =>
+    `<div onclick="selectConsultaMiembro('${m.name.replace(/'/g,"\\'")}','${m.exp}')"
+      style="padding:0.5rem 0.8rem; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:600; color:#ddd; border-bottom:1px solid rgba(192,32,42,0.15);"
+      onmouseover="this.style.background='rgba(192,32,42,0.15)'"
+      onmouseout="this.style.background=''"
+    >👤 ${m.name} <span style="font-size:0.7rem; color:#888; margin-left:0.5rem;">vence ${fmt(m.exp)}</span></div>`
+  ).join('');
+  ac.style.display = 'block';
+}
+function selectConsultaMiembro(name, exp) {
+  document.getElementById('c-name').value = name;
+  document.getElementById('c-exp').value  = exp;
+  document.getElementById('c-autocomplete').style.display = 'none';
+  document.getElementById('c-exp-hint').style.display = 'block';
+}
+// Cerrar autocomplete al hacer click fuera
+document.addEventListener('click', e => {
+  if (!e.target.closest('#c-name') && !e.target.closest('#c-autocomplete'))
+    document.getElementById('c-autocomplete').style.display = 'none';
+});
+
+
+
+// ── INSCRIPCIÓN ──
+async function sendForm() {
+  const name  = document.getElementById('f-name').value.trim();
+  const dob   = document.getElementById('f-dob').value;
+  const id    = document.getElementById('f-id').value.trim();
+  const start = isoToday();
+  const exp   = addOneMonth(start);
+  document.getElementById('f-start').value = start;
+  document.getElementById('f-exp').value   = exp;
+  const femp  = document.getElementById('f-emp').value.trim();
+
+  if (!name || !dob || !id || !femp) {
+    setStatus('send-status', '⚠ Completa todos los campos antes de continuar.', 'err');
+    return;
+  }
+
+  const btn = document.querySelector('#tab-inscripcion .btn-send');
+  btn.disabled = true;
+  btn.textContent = 'ENVIANDO…';
+
+  document.getElementById('card-name').textContent   = name;
+  document.getElementById('card-dob').textContent    = fmt(dob);
+  document.getElementById('card-start').textContent  = fmt(start);
+  document.getElementById('card-exp').textContent    = fmt(exp);
+  document.getElementById('card-id-num').textContent = id.toUpperCase();
+
+  const frame = document.getElementById('card-photo-frame');
+  frame.innerHTML = `<img src="${GYM_PHOTO_URL}" alt="foto" crossorigin="anonymous">`;
+
+  document.getElementById('card-section').classList.add('show');
+  setStatus('send-status', 'Generando carnet…');
+
+  try {
+    await new Promise(r => setTimeout(r, 400)); // espera que la imagen cargue
+    const canvas = await html2canvas(document.getElementById('id-card'), {
+      backgroundColor: '#0d0d0d', scale: 3, useCORS: true, logging: false
+    });
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const formData = new FormData();
+    formData.append('file', blob, 'carnet-gym-sandy.png');
+    const payload = {
+      username: 'Gym Sandy — Inscripciones',
+      embeds: [{
+        title: '🏋️ Nueva Inscripción — Gym Sandy',
+        color: 0xC0202A,
+        fields: [
+          { name: '👤 Nombre',      value: name,       inline: true },
+          { name: '🪪 Citizen ID',  value: id,         inline: true },
+          { name: '🎂 Nacimiento',  value: fmt(dob),   inline: true },
+          { name: '📅 Inscripción', value: fmt(start), inline: true },
+          { name: '⏳ Vencimiento', value: fmt(exp),   inline: true },
+          { name: '🔓 Acceso',      value: '24/7 — Toda la maquinaria', inline: true },
+          { name: '👔 Empleado',    value: femp,        inline: false },
+        ],
+        image: { url: 'attachment://carnet-gym-sandy.png' },
+        footer: { text: 'Gym Sandy · Sistema de Inscripciones · 2025' },
+        timestamp: new Date().toISOString()
+      }]
+    };
+    formData.append('payload_json', JSON.stringify(payload));
+    const res = await fetch(WEBHOOK_INSCRIPCION, { method: 'POST', body: formData });
+    if (res.ok || res.status === 204) {
+      setStatus('send-status', '✔ Carnet enviado con éxito a Discord.', 'ok');
+      await saveMiembro(name, exp, id, start); // guardar en la nube (compartido)
+    } else {
+      setStatus('send-status', `⚠ Error al enviar (${res.status}).`, 'err');
+    }
+  } catch (err) {
+    setStatus('send-status', '✘ Error de red. Revisa tu conexión.', 'err');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '▶ COMPLETAR INSCRIPCIÓN';
+  document.getElementById('card-section').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+function captureCard() {
+  html2canvas(document.getElementById('id-card'), {
+    backgroundColor: '#0d0d0d', scale: 2.5, useCORS: true, logging: false
+  }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'carnet-gym-sandy.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+// ── CONSULTA DE MEMBRESÍA ──
+function getWeekNumber(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1)/7);
+}
+
+async function consultarMembresia() {
+  const name  = document.getElementById('c-name').value.trim();
+  const today = isoToday(); // siempre fecha real
+  document.getElementById('c-today').value = today;
+  const exp   = document.getElementById('c-exp').value;
+
+  if (!name || !exp) {
+    setStatus('consulta-status', '⚠ Completa nombre y fecha de vencimiento.', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('btn-consultar');
+  btn.disabled = true;
+  btn.textContent = 'CONSULTANDO…';
+
+  const todayDate = new Date(today + 'T00:00:00');
+  const expDate   = new Date(exp + 'T00:00:00');
+  const diffDays  = Math.round((expDate - todayDate) / (1000 * 60 * 60 * 24));
+  const activo    = diffDays >= 0;
+  const estado    = activo ? 'ACTIVO' : 'VENCIDO';
+  const detalle   = activo
+    ? `Membresía activa. Quedan ${diffDays} días.`
+    : `Membresía vencida hace ${Math.abs(diffDays)} días.`;
+
+  // Fill result UI
+  document.getElementById('cr-dot').className          = 'cr-dot' + (activo ? '' : ' expired');
+  document.getElementById('cr-head-title').textContent = `Consulta de Membresía — ${estado}`;
+  document.getElementById('cr-name').textContent       = name;
+  document.getElementById('cr-exp').textContent        = fmt(exp);
+  document.getElementById('cr-estado').textContent     = estado;
+  document.getElementById('cr-estado').style.color     = activo ? '#4caf50' : 'var(--red)';
+  document.getElementById('cr-today').textContent      = fmt(today);
+  document.getElementById('cr-detalle').innerHTML      = activo
+    ? `<strong>Membresía activa. Quedan ${diffDays} días.</strong>`
+    : `<strong class="exp">Membresía vencida hace ${Math.abs(diffDays)} días.</strong>`;
+
+  // mini card
+  document.getElementById('cce-name').textContent    = name.toUpperCase();
+  document.getElementById('cce-today').textContent   = fmt(today);
+  document.getElementById('cce-venc').textContent    = fmt(exp);
+  document.getElementById('cce-estado').textContent  = estado;
+  document.getElementById('cce-estado').style.color  = activo ? '#2e7d32' : '#c0202a';
+  document.getElementById('cce-detalle').textContent = detalle;
+  document.getElementById('cce-slabel').textContent  = estado;
+
+  document.getElementById('consulta-result').classList.add('show');
+  setStatus('consulta-status', 'Enviando consulta a Discord…');
+
+  // ── Send to Discord — UN SOLO envío con ?wait=true para hilo 3x3 ──
+  try {
+    const cardEl = document.getElementById('cr-card-embed');
+    const canvas = await html2canvas(cardEl, {
+      backgroundColor: '#ffffff', scale: 3, useCORS: true, logging: false
+    });
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const formData = new FormData();
+    formData.append('file', blob, 'consulta-membresia.png');
+
+    const payload = {
+      username: 'Gym Sandy — Consultas',
+      embeds: [{
+        title: `${activo ? '🟢' : '🔴'} Consulta de Membresía — ${estado}`,
+        color: activo ? 0x4CAF50 : 0xC0202A,
+        fields: [
+          { name: '👤 Miembro',      value: name,       inline: true },
+          { name: '📊 Estado',       value: estado,     inline: true },
+          { name: '⏳ Vencimiento',  value: fmt(exp),   inline: true },
+          { name: '📅 Fecha de Hoy', value: fmt(today), inline: true },
+          { name: '📋 Detalle',      value: detalle,    inline: false },
+        ],
+        image: { url: 'attachment://consulta-membresia.png' },
+        footer: { text: 'Gym Sandy · Consulta de Membresías · 2025' },
+        timestamp: new Date().toISOString()
+      }]
+    };
+    formData.append('payload_json', JSON.stringify(payload));
+
+    // Un único envío con ?wait=true
+    const res = await fetch(WEBHOOK_CONSULTA + '?wait=true', { method: 'POST', body: formData });
+
+    if (res.ok) {
+      setStatus('consulta-status', '✔ Consulta enviada a Discord.', 'ok');
+
+      // ── Crear hilo 3x3 si está activo ──
+      if (activo) {
+        try {
+          const msgData   = await res.json();
+          const weekNum   = getWeekNumber(todayDate);
+          const year      = todayDate.getFullYear();
+          const threadRes = await fetch(
+            `https://discord.com/api/v10/channels/${msgData.channel_id}/messages/${msgData.id}/threads`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: `${name.toUpperCase()} — 3X3`, auto_archive_duration: 10080 })
+            }
+          );
+          if (threadRes.ok) {
+            const threadData = await threadRes.json();
+            await fetch(`https://discord.com/api/v10/channels/${threadData.id}/messages`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ content: `✅ **ENTREGADO 3X3 SEMANA ${weekNum} (${year})**` })
+            });
+          }
+        } catch(e) { /* best-effort */ }
+      }
+    } else {
+      setStatus('consulta-status', `⚠ Error al enviar (${res.status}).`, 'err');
+    }
+  } catch(err) {
+    setStatus('consulta-status', '✘ Error de red. Revisa tu conexión.', 'err');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔍 CONSULTAR MEMBRESÍA';
+  document.getElementById('consulta-result').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ── ALERTAS DE VENCIMIENTO ──
+function diffDaysFromToday(isoExp) {
+  const today = new Date(isoToday() + 'T00:00:00');
+  const exp   = new Date(isoExp + 'T00:00:00');
+  return Math.round((exp - today) / (1000 * 60 * 60 * 24));
+}
+
+function renderAlertas() {
+  const banner = document.getElementById('alertas-banner');
+  if (!banner) return;
+  const members = Object.values(getMembros());
+  const alertas = members
+    .map(m => ({ ...m, dias: diffDaysFromToday(m.exp) }))
+    .filter(m => m.dias <= 5)
+    .sort((a, b) => a.dias - b.dias);
+
+  if (!alertas.length) { banner.style.display = 'none'; return; }
+
+  banner.innerHTML = alertas.map(m => {
+    const critica = m.dias <= 1;
+    const cls     = critica ? 'critica' : 'aviso';
+    const texto   = m.dias < 0
+      ? `<strong>${m.name}</strong> — vencida hace ${Math.abs(m.dias)} días`
+      : m.dias === 0
+        ? `<strong>${m.name}</strong> — vence HOY`
+        : `<strong>${m.name}</strong> — vence en ${m.dias} día${m.dias > 1 ? 's' : ''}`;
+    return `<div class="alerta-item ${cls}"><div class="alerta-dot"></div><span>${texto}</span></div>`;
+  }).join('');
+  banner.style.display = 'block';
+}
+
+// ── REGISTROS ──
+function diasLabel(dias) {
+  if (dias < 0)   return { texto: 'Venció hace ' + Math.abs(dias) + ' día' + (Math.abs(dias)!==1?'s':''), color: '#ff5555' };
+  if (dias === 0) return { texto: 'Vence HOY', color: '#ff5555' };
+  if (dias === 1) return { texto: 'Vence mañana', color: '#f5a623' };
+  if (dias <= 5)  return { texto: 'Vence en ' + dias + ' días', color: '#f5a623' };
+  if (dias <= 10) return { texto: 'Quedan ' + dias + ' días', color: '#f5c842' };
+  return { texto: 'Quedan ' + dias + ' días', color: '#4caf50' };
+}
+
+function progressBar(dias) {
+  const pct   = Math.max(0, Math.min(100, (dias / 30) * 100)).toFixed(1);
+  const color = dias < 0 ? '#c0202a'
+              : dias <= 1 ? '#c0202a'
+              : dias <= 5 ? '#f5a623'
+              : dias <= 10 ? '#f5c842'
+              : '#4caf50';
+  return '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%; background:' + color + ';"></div></div>';
+}
+
+function renderRegistros() {
+  const tbody  = document.getElementById('reg-tbody');
+  const empty  = document.getElementById('reg-empty');
+  const count  = document.getElementById('reg-count');
+  const search = (document.getElementById('reg-search')?.value || '').toLowerCase();
+  if (!tbody) return;
+
+  const all = Object.entries(getMembros());
+  const filtered = all.filter(([k, m]) =>
+    m.name.toLowerCase().includes(search) || (m.id || '').toLowerCase().includes(search)
+  );
+
+  count.textContent = `${all.length} miembro${all.length !== 1 ? 's' : ''} registrado${all.length !== 1 ? 's' : ''}`;
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Ordenar: vencidos primero, luego por días restantes
+  filtered.sort(([,a],[,b]) => diffDaysFromToday(a.exp) - diffDaysFromToday(b.exp));
+
+  const isAdmin = document.body.classList.contains('admin-mode');
+  tbody.innerHTML = filtered.map(([key, m]) => {
+    const dias     = diffDaysFromToday(m.exp);
+    const lbl      = diasLabel(dias);
+    const bar      = progressBar(dias);
+    const badgeCls = dias < 0 ? 'vencido' : dias <= 5 ? 'proximo' : 'activo';
+    const badgeTxt = dias < 0 ? 'VENCIDO' : dias <= 5 ? 'PRÓXIMO' : 'ACTIVO';
+    const ke       = key.replace(/'/g, "\'");
+    const ne       = m.name.replace(/'/g, "\'");
+    const borrar   = isAdmin ? `<button class="btn-borrar" onclick="borrarMiembro('${ke}')">✕</button>` : '';
+    return `<tr>
+      <td style="font-weight:700;">${m.name}</td>
+      <td style="color:#888;font-family:'Share Tech Mono',monospace;font-size:0.85rem;">${m.id||'—'}</td>
+      <td style="color:#666;">${fmt(m.start||'')}</td>
+      <td>${fmt(m.exp)}</td>
+      <td><span class="estado-badge ${badgeCls}">${badgeTxt}</span></td>
+      <td class="dias-cell">
+        <div class="dias-label"><span class="dias-num" style="color:${lbl.color};">${lbl.texto}</span></div>
+        ${bar}
+      </td>
+      <td>
+        <button class="btn-renovar" onclick="requireAdmin(() => renovarMiembro('${ne}','${m.id||''}'))">↺ Renovar</button>
+        ${borrar}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renovarMiembro(name, id) {
+  // Ir a tab inscripción y pre-rellenar nombre e ID
+  const btn = document.querySelector('.tab-btn');
+  switchTab('inscripcion', btn);
+  document.getElementById('f-name').value = name;
+  document.getElementById('f-id').value   = id;
+  document.getElementById('f-name').focus();
+  // Scroll al form
+  document.querySelector('.form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── EXPORTAR JSON ──
+
+// ── SISTEMA PIN ADMIN ──
+const ADMIN_PIN = '2803'; // ← cambia esto
+let _pendingAdminFn = null;
+
+function toggleAdmin() {
+  if (document.body.classList.contains('admin-mode')) {
+    // Cerrar sesión admin
+    document.body.classList.remove('admin-mode');
+    document.getElementById('btn-admin-toggle').textContent = '🔐 Admin';
+    document.getElementById('btn-admin-toggle').style.color = '#444';
+    renderRegistros();
+  } else {
+    openPinModal(null); // solo autenticar, no ejecutar fn
+  }
+}
+
+function requireAdmin(fn) {
+  if (document.body.classList.contains('admin-mode')) { fn(); return; }
+  openPinModal(fn);
+}
+
+function openPinModal(fn) {
+  _pendingAdminFn = fn;
+  document.getElementById('pin-input').value = '';
+  document.getElementById('pin-err').textContent = '';
+  document.getElementById('pin-overlay').classList.add('show');
+  setTimeout(() => document.getElementById('pin-input').focus(), 100);
+}
+
+function closePinModal() {
+  _pendingAdminFn = null;
+  document.getElementById('pin-overlay').classList.remove('show');
+}
+
+function checkPin() {
+  const val = document.getElementById('pin-input').value;
+  if (val === ADMIN_PIN) {
+    closePinModal();
+    document.body.classList.add('admin-mode');
+    document.getElementById('btn-admin-toggle').textContent = '🔓 Salir Admin';
+    document.getElementById('btn-admin-toggle').style.color = '#4caf50';
+    renderRegistros(); // redibujar con botón ✕
+    if (_pendingAdminFn) { _pendingAdminFn(); _pendingAdminFn = null; }
+  } else {
+    document.getElementById('pin-err').textContent = 'PIN incorrecto';
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-input').focus();
+  }
+}
+
+// Cerrar modal con ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePinModal();
+});
+
+</script>
+</body>
+</html>
